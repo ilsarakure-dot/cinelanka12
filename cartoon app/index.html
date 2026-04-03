@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>CineLanka</title>
+
+<style>
+body{margin:0;font-family:Arial;background:#0f172a;color:white;text-align:center}
+
+/* LOGIN */
+#loginPage{
+height:100vh;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+}
+
+/* APP */
+#app{display:none}
+
+/* INPUT */
+input{
+padding:10px;
+margin:5px;
+border-radius:8px;
+border:none;
+}
+
+/* BUTTON */
+button{
+padding:10px;
+border:none;
+border-radius:8px;
+background:red;
+color:white;
+cursor:pointer;
+}
+
+/* GRID */
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+gap:15px;
+padding:20px;
+}
+
+/* CARD */
+.card{
+background:#1e293b;
+padding:10px;
+border-radius:10px;
+}
+
+.card img{
+width:100%;
+height:250px;
+border-radius:10px;
+object-fit:cover;
+}
+
+/* PLAYER */
+#player{
+display:none;
+position:fixed;
+top:0;left:0;
+width:100%;height:100%;
+background:black;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+z-index:999;
+}
+
+iframe{
+width:80%;
+height:70%;
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginPage">
+<h2>🎬 CineLanka Login</h2>
+<input type="text" id="user" placeholder="Username">
+<input type="password" id="pass" placeholder="Password">
+<button onclick="login()">Login</button>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+<h1>🎬 CineLanka</h1>
+
+<input type="text" id="search" placeholder="Search Sinhala Films..." onkeyup="searchMovie()">
+
+<div class="grid" id="movies"></div>
+
+</div>
+
+<!-- PLAYER -->
+<div id="player">
+<iframe id="videoFrame" src="" allowfullscreen></iframe>
+<button onclick="closePlayer()">Close</button>
+</div>
+
+<script>
+
+// 🔐 LOGIN
+function login(){
+let u=document.getElementById("user").value;
+let p=document.getElementById("pass").value;
+
+if(u && p){
+document.getElementById("loginPage").style.display="none";
+document.getElementById("app").style.display="block";
+}else{
+alert("Enter username & password");
+}
+}
+
+// ❤️ FAVORITES
+let favorites = JSON.parse(localStorage.getItem("fav")) || [];
+
+function toggleFav(name){
+if(favorites.includes(name)){
+favorites = favorites.filter(f=>f!==name);
+}else{
+favorites.push(name);
+}
+localStorage.setItem("fav", JSON.stringify(favorites));
+loadMovies();
+}
+
+// 🎬 50 FILMS
+let movieNames = [
+"Kathuru Mithuru","Suriya Arana","Pravegaya","Suhada Koka","Sikuru Hathe",
+"Ran Kevita","Ran Kevita 2","Siri Raja Siri","Challenge","Face to Face",
+"Kusa Paba","Dr Nawariyan","Vijaya Kuweni","Machan","Aba",
+"Aloko Udapadi","Sarungale","Super Six","Ko Mark No Mark","Gamani",
+"U Turn","Julia","Saroja","Ini Avan","Paranormal",
+"Thani Thatuwen Piyabanna","Samanala Sandhawaniya","Asai Man Piyabanna","Butterfly","Nidahase Piya",
+"Adaraneeya Kathawak","Oba Nathuwa Oba Ekka","Ahasin Wetena Mal","Pravegaya 2","Sikuru Hathe 2",
+"Ran Kevita 3","Samanthi","Sihinayaki Adare","Sudu Kaluwara","Hiru Sandu Adarei",
+"Punchi Suranganavi","Nela","Rosa Kale","Paara Dige","Samanthi 2",
+"Final Mission","The Game","Dark Night","Last Chance","New Story"
+];
+
+// 🎥 VIDEO LINKS (oya replace karanna)
+let videoLinks = new Array(50).fill("dQw4w9WgXcQ");
+
+// LOAD MOVIES
+function loadMovies(){
+
+let container=document.getElementById("movies");
+container.innerHTML="";
+
+for(let i=0;i<movieNames.length;i++){
+
+let fav = favorites.includes(movieNames[i]) ? "❤️" : "🤍";
+
+container.innerHTML+=`
+<div class="card">
+<img src="images/movie${i+1}.jpg" onerror="this.src='https://via.placeholder.com/200x300?text=No+Image'">
+<h3>${movieNames[i]}</h3>
+
+<button onclick="playVideo('${videoLinks[i]}')">▶ Play</button>
+<button onclick="toggleFav('${movieNames[i]}')">${fav}</button>
+
+</div>
+`;
+}
+}
+
+// ▶ PLAY
+function playVideo(id){
+document.getElementById("player").style.display="flex";
+document.getElementById("videoFrame").src="https://www.youtube.com/embed/"+id;
+}
+
+// ❌ CLOSE
+function closePlayer(){
+document.getElementById("player").style.display="none";
+document.getElementById("videoFrame").src="";
+}
+
+// 🔍 SEARCH
+function searchMovie(){
+let input=document.getElementById("search").value.toLowerCase();
+let cards=document.getElementsByClassName("card");
+
+for(let i=0;i<cards.length;i++){
+let title=cards[i].innerText.toLowerCase();
+cards[i].style.display=
+title.includes(input)?"block":"none";
+}
+}
+
+// INITIAL LOAD
+loadMovies();
+
+</script>
+
+</body>
+</html>
